@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>DVD Logo Bouncer</title>
+    <style>
+        body {
+            background-color: #000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: sans-serif;
+            color: white;
+        }
+        canvas {
+            border: 2px solid #555;
+            background-color: #111;
+        }
+        .controls {
+            margin-top: 20px;
+        }
+        .info {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 1.2em;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="info">
+        Corner Hits: <span id="cornerHits">0</span>
+    </div>
+
+    <canvas id="dvdCanvas" width="800" height="600"></canvas>
+
+    <div class="controls">
+        <button id="startButton">Start / Restart</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('dvdCanvas');
+        const ctx = canvas.getContext('2d');
+        const cornerHitsSpan = document.getElementById('cornerHits');
+        const startButton = document.getElementById('startButton');
+
+        let dvd = {
+            x: 200,
+            y: 200,
+            width: 100,
+            height: 50,
+            xSpeed: 3,
+            ySpeed: 3,
+            color: 'white'
+        };
+
+        let cornerHits = 0;
+        let animationId;
+
+        function getRandomColor() {
+            const letters = '0123456789ABCDEF';
+            let color = '#';
+            for (let i = 0; i < 6; i++) {
+                color += letters[Math.floor(Math.random() * 16)];
+            }
+            return color;
+        }
+
+        function draw() {
+          
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+           
+            ctx.fillStyle = dvd.color;
+            ctx.fillRect(dvd.x, dvd.y, dvd.width, dvd.height);
+            ctx.fillStyle = 'black';
+            ctx.font = 'bold 24px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('DVD', dvd.x + dvd.width / 2, dvd.y + dvd.height / 2);
+        }
+
+        function update() {
+           
+            dvd.x += dvd.xSpeed;
+            dvd.y += dvd.ySpeed;
+
+            let hitCorner = false;
+
+     
+            if (dvd.x + dvd.width > canvas.width || dvd.x < 0) {
+                dvd.xSpeed = -dvd.xSpeed;
+                dvd.color = getRandomColor();
+                if (dvd.y + dvd.height > canvas.height || dvd.y < 0) {
+                    hitCorner = true;
+                }
+            }
+            if (dvd.y + dvd.height > canvas.height || dvd.y < 0) {
+                dvd.ySpeed = -dvd.ySpeed;
+                dvd.color = getRandomColor();
+                 if (dvd.x + dvd.width > canvas.width || dvd.x < 0) {
+                    hitCorner = true;
+                }
+            }
+            
+          
+            if (hitCorner) {
+                cornerHits++;
+                cornerHitsSpan.textContent = cornerHits;
+            }
+
+            draw();
+            animationId = requestAnimationFrame(update);
+        }
+        
+        function start() {
+            
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+            }
+          
+            cornerHits = 0;
+            cornerHitsSpan.textContent = cornerHits;
+            dvd.x = Math.random() * (canvas.width - dvd.width);
+            dvd.y = Math.random() * (canvas.height - dvd.height);
+            dvd.xSpeed = (Math.random() > 0.5 ? 1 : -1) * (2 + Math.random() * 3);
+            dvd.ySpeed = (Math.random() > 0.5 ? 1 : -1) * (2 + Math.random() * 3);
+            dvd.color = getRandomColor();
+            // Start the loop
+            update();
+        }
+
+        startButton.addEventListener('click', start);
+
+        
+        draw();
+    </script>
+
+</body>
+</html>
